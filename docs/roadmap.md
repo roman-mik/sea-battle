@@ -31,7 +31,7 @@ This roadmap is based on the [API contract](./api-contract.md). Build the game i
 
 **Frontend**
 - Build create-room controls for display name and optional placement/turn timers.
-- Display/copy the invite link and provide a join-by-link flow with a display-name prompt.
+- Display/copy the invite link and provide a join-by-link flow with a display-name prompt. The link carries the invite code in `/join/{inviteCode}` and the non-secret room ID in a query parameter required by the room-scoped join endpoint.
 - Store the opaque player credential across reloads; show clear invalid/full/expired room errors.
 - Read the public REST and WebSocket base URLs from the frontend host's build environment variables and verify direct loading of invite routes.
 - Build a waiting room with player connection/join status.

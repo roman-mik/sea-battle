@@ -41,11 +41,11 @@ Timer settings are integer seconds from 1 through 60 or `null` (disabled). Setti
 ### Cloudflare Pages (or Vercel) client and Render server
 
 - The frontend host is not finalized. Cloudflare Pages is a natural option for the Vite static client; Vercel also works. Deploy `server/` as a Node web service on Render. The browser connects directly to Render for HTTP and WebSocket traffic; do not depend on either frontend host proxying WebSockets.
-- Configure public client build variables such as `VITE_API_BASE_URL` (for example, `https://<render-service>/api`) and `VITE_WS_URL` (the corresponding `wss://<render-service>/api/ws`) in whichever host is selected. They are public URLs, not secrets. Avoid hard-coding deployment hosts in source.
-- Configure the server with a canonical `CLIENT_BASE_URL` and an exact allowlist of production, preview (if enabled), and local development client origins. Use the canonical client URL to build invite links; do not trust an incoming `Host` header to choose the invite origin.
+- Configure public client build variables such as `VITE_API_BASE_URL` (for example, `https://<render-service>/apiV1`) and `VITE_WS_URL` (the corresponding `wss://<render-service>/apiV1/ws`) in whichever host is selected. They are public URLs, not secrets. Avoid hard-coding deployment hosts in source.
+- Configure the server with a canonical `CLIENT_BASE_URL` and an exact allowlist of production, preview (if enabled), and local development client origins. Development defaults `CLIENT_BASE_URL` to `http://localhost:5173`; production requires it explicitly. Use the canonical client URL to build invite links; do not trust an incoming `Host` header to choose the invite origin.
 - The server reads this comma-separated exact-origin allowlist from `CLIENT_ALLOWED_ORIGINS` (for example, `https://game.example.test,http://localhost:5173`). Production startup must fail if it is missing or malformed; development may default to `http://localhost:5173`.
 - Apply the origin allowlist to HTTP CORS and separately validate the WebSocket handshake `Origin`. CORS headers alone do not protect WebSocket upgrades. Keep player credentials out of URLs and logs.
-- Use HTTPS/WSS in deployed environments. Configure the selected frontend host to serve direct navigation to invite routes such as `/join/{inviteCode}` (including after a page reload).
+- Use HTTPS/WSS in deployed environments. Configure the selected frontend host to serve direct navigation to invite routes such as `/join/{inviteCode}?roomId={roomId}` (including after a page reload).
 - The Render service must listen on its provided `PORT` and expose a health-check path suitable for the platform. Keep WebSocket connections alive with ping/pong and reconnect on closure; deploys and service restarts can interrupt active sockets.
 - The current server's in-memory `games` map is not durable or shared across instances. A restart/redeploy loses rooms, and multiple server instances would not share room state. Use a shared persistent store and recover timer deadlines before promising game recovery across restarts or running more than one instance. A single-instance, in-memory prototype must explicitly accept that restarts can end active games.
 - Persist absolute timer deadlines with room state and re-evaluate expired deadlines after restart. Do not rely only on process-local `setTimeout` callbacks for game correctness.
@@ -95,7 +95,7 @@ Response `201 Created`:
 }
 ```
 
-The invite URL is a web-client route, not a credential. Its origin comes from the configured canonical client URL. The server should store only a non-reversible representation of secrets where practical.
+The invite URL is a web-client route, not a credential. It contains the invite code in `/join/{inviteCode}` and the non-secret `roomId` as a query parameter so the client can call the room-scoped join endpoint. Its origin comes from the configured canonical client URL. The server should store only a non-reversible representation of secrets where practical.
 
 ### `POST /apiV1/rooms/{roomId}/join` — join with invite
 
@@ -223,7 +223,7 @@ Example `game.fire`:
 | `room.player_joined` | Public player identity/display name; never includes credentials |
 | `room.phase_changed` | New phase and relevant server deadline |
 | `room.fleet_status` | Which players have submitted; no ship coordinates |
-| `room.fleet_accepted` | Private confirmation to the submitting player |
+| `room.fleet_accepted` | Private confirmation to the submitting player, followed by that player's fresh authoritative snapshot (including their own accepted fleet) |
 | `game.turn_changed` | Active player and `turnDeadlineAt` or `null` |
 | `game.shot_resolved` | Shooter, target coordinate, `hit`/`miss`, and `sunkShipId` (`null` unless that shot sinks a ship); publish the same public outcome for manual and timeout shots |
 | `room.paused` / `room.resumed` | Pause state and current active player; resume includes the server-computed turn deadline |

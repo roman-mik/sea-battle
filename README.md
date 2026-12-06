@@ -28,7 +28,7 @@ npm run dev
 ```
 
 The Vite client is available at `http://localhost:5173`; the server listens on port `3000` by default (or `PORT` if set).
-The server allows this local client origin by default outside production. Production deployments must set `CLIENT_ALLOWED_ORIGINS` to a comma-separated list of exact client origins (for example, `https://game.example.test`); WebSocket upgrades and HTTP CORS use this allowlist.
+The server allows this local client origin and uses it to build invite links by default outside production. Production deployments must set `CLIENT_BASE_URL` to the canonical client URL and `CLIENT_ALLOWED_ORIGINS` to a comma-separated list of exact client origins (for example, `https://game.example.test`); WebSocket upgrades and HTTP CORS use this allowlist.
 
 Run the TypeScript checks and production builds from the repository root:
 
