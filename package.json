@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "workspaces": [
+    "client",
+    "server"
+  ],
   "scripts": {
     "dev": "concurrently -n SERVER,CLIENT -c blue,green \"npm --prefix server start\" \"npm --prefix client run dev\""
   },
