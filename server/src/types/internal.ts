@@ -1,5 +1,6 @@
 import type {
   FleetShipPlacement,
+  GameFinishReason,
   PublicShot,
   RoomPhase,
   TimerSettings,
@@ -29,4 +30,6 @@ export interface StoredRoom {
   turnDeadlineAt: string | null;
   turnRemainingMs: number | null;
   seq: number;
+  winnerPlayerId?: string;
+  finishReason?: GameFinishReason;
 }

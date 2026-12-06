@@ -43,6 +43,7 @@ Timer settings are integer seconds from 1 through 60 or `null` (disabled). Setti
 - The frontend host is not finalized. Cloudflare Pages is a natural option for the Vite static client; Vercel also works. Deploy `server/` as a Node web service on Render. The browser connects directly to Render for HTTP and WebSocket traffic; do not depend on either frontend host proxying WebSockets.
 - Configure public client build variables such as `VITE_API_BASE_URL` (for example, `https://<render-service>/api`) and `VITE_WS_URL` (the corresponding `wss://<render-service>/api/ws`) in whichever host is selected. They are public URLs, not secrets. Avoid hard-coding deployment hosts in source.
 - Configure the server with a canonical `CLIENT_BASE_URL` and an exact allowlist of production, preview (if enabled), and local development client origins. Use the canonical client URL to build invite links; do not trust an incoming `Host` header to choose the invite origin.
+- The server reads this comma-separated exact-origin allowlist from `CLIENT_ALLOWED_ORIGINS` (for example, `https://game.example.test,http://localhost:5173`). Production startup must fail if it is missing or malformed; development may default to `http://localhost:5173`.
 - Apply the origin allowlist to HTTP CORS and separately validate the WebSocket handshake `Origin`. CORS headers alone do not protect WebSocket upgrades. Keep player credentials out of URLs and logs.
 - Use HTTPS/WSS in deployed environments. Configure the selected frontend host to serve direct navigation to invite routes such as `/join/{inviteCode}` (including after a page reload).
 - The Render service must listen on its provided `PORT` and expose a health-check path suitable for the platform. Keep WebSocket connections alive with ping/pong and reconnect on closure; deploys and service restarts can interrupt active sockets.
@@ -229,6 +230,7 @@ Example `game.fire`:
 | `room.player_disconnected` | Player identity and `reconnectDeadlineAt` |
 | `room.player_reconnected` | Sent to the other player. The reconnecting player receives their own authoritative snapshot |
 | `room.game_finished` | Winner player ID and reason: `fleet_destroyed`, `disconnect_forfeit`, or `player_forfeit` |
+| `room.game_error` | `NO_LEGAL_SHOTS` and an explanatory message when an invariant leaves the active player without an unshot cell; the server pauses rather than scheduling repeated timeout shots |
 | `command.rejected` | `requestId`, stable error `code`, message, and optional field details |
 
 ### Snapshot shape
@@ -265,7 +267,7 @@ The following is illustrative; implementations may add fields while preserving t
 
 ### Command rejection codes
 
-The server rejects invalid state/actions without mutating game state. Stable codes include `ROOM_FULL`, `ROOM_NOT_JOINABLE`, `NOT_IN_PLACEMENT`, `FLEET_ALREADY_SUBMITTED`, `INVALID_PLACEMENT`, `NOT_IN_BATTLE`, `GAME_PAUSED`, `NOT_YOUR_TURN`, `CELL_ALREADY_FIRED`, `INVALID_CREDENTIAL`, and `ROOM_FINISHED`.
+The server rejects invalid state/actions without mutating game state. Stable codes include `INVALID_REQUEST`, `ROOM_FULL`, `ROOM_NOT_JOINABLE`, `NOT_IN_PLACEMENT`, `FLEET_ALREADY_SUBMITTED`, `INVALID_PLACEMENT`, `NOT_IN_BATTLE`, `GAME_PAUSED`, `NOT_YOUR_TURN`, `CELL_ALREADY_FIRED`, `NO_LEGAL_SHOTS`, `INVALID_CREDENTIAL`, and `ROOM_FINISHED`.
 
 ## 5. Server state and ordering requirements
 

@@ -274,6 +274,8 @@ export interface PlayerReconnectedServerMessage {
 }
 
 export type CommandErrorCode =
+  | "INVALID_REQUEST"
+  | "NO_LEGAL_SHOTS"
   | "ROOM_FULL"
   | "ROOM_NOT_JOINABLE"
   | "NOT_IN_PLACEMENT"
@@ -304,6 +306,14 @@ export interface GameFinishedServerMessage {
   reason: GameFinishReason;
 }
 
+export interface GameErrorServerMessage {
+  type: "room.game_error";
+  roomId: string;
+  seq: number;
+  code: "NO_LEGAL_SHOTS";
+  message: string;
+}
+
 export type ServerMessage =
   | AuthenticatedServerMessage
   | RoomSnapshot
@@ -318,4 +328,5 @@ export type ServerMessage =
   | PlayerDisconnectedServerMessage
   | PlayerReconnectedServerMessage
   | GameFinishedServerMessage
+  | GameErrorServerMessage
   | CommandRejectedServerMessage;

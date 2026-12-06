@@ -5,7 +5,7 @@ import type {
   JoinRoomRequest,
   JoinRoomResponse,
 } from '@sea-battle/api-contract';
-import type { StoredRoom } from '../types/internal';
+import type { StoredPlayer, StoredRoom } from '../types/internal';
 import { hashSecret } from './secrets';
 import { isRecord, validateDisplayName } from './validation';
 
@@ -64,6 +64,7 @@ function sendError(
 
 export function joinRoomHandler(
   rooms: Map<StoredRoom['roomId'], StoredRoom>,
+  onPlayerJoined?: (room: StoredRoom, player: StoredPlayer) => void,
 ): RequestHandler {
   return (req, res) => {
     const validation = validateJoinRoomRequest(req.body);
@@ -126,6 +127,7 @@ export function joinRoomHandler(
         ? null
         : new Date(Date.now() + placementTimerSeconds * 1000).toISOString();
     room.placementRemainingMs = null;
+    onPlayerJoined?.(room, player);
 
     const response: JoinRoomResponse = {
       roomId: room.roomId,
