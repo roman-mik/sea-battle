@@ -51,13 +51,13 @@ Timer settings are integer seconds from 1 through 60 or `null` (disabled). Setti
 
 ## 3. HTTP API
 
-Base path: `/api`. Requests and responses use JSON with `Content-Type: application/json`. Authenticated requests use:
+Base path: `/apiV1`. Requests and responses use JSON with `Content-Type: application/json`. Authenticated requests use:
 
 ```http
 Authorization: Bearer <playerCredential>
 ```
 
-### `POST /api/rooms` — create a room
+### `POST /apiV1/rooms` — create a room
 
 Request:
 
@@ -65,7 +65,7 @@ Request:
 {
   "displayName": "Captain",
   "settings": {
-    "placementTimerSeconds": 300,
+    "placementTimerSeconds": 60,
     "turnTimerSeconds": null
   }
 }
@@ -96,7 +96,7 @@ Response `201 Created`:
 
 The invite URL is a web-client route, not a credential. Its origin comes from the configured canonical client URL. The server should store only a non-reversible representation of secrets where practical.
 
-### `POST /api/rooms/{roomId}/join` — join with invite
+### `POST /apiV1/rooms/{roomId}/join` — join with invite
 
 Request:
 
@@ -121,16 +121,18 @@ Response `200 OK`:
       { "playerId": "player_2_opaque_id", "displayName": "Admiral", "connected": true }
     ],
     "settings": {
-      "placementTimerSeconds": 300,
+      "placementTimerSeconds": 60,
       "turnTimerSeconds": null
     }
   }
 }
 ```
 
-Joining is atomic. Reusing an invite after the second slot is filled, or joining after the room no longer accepts players, fails with `409 ROOM_FULL` or `409 ROOM_NOT_JOINABLE`.
+Joining is atomic. Reusing an invite after the second slot is filled, or joining after the room no longer accepts players, fails with `409 ROOM_FULL` or `409 ROOM_NOT_JOINABLE`. An invalid invite code returns `403 INVALID_INVITE_CODE`.
 
-### `GET /api/rooms/{roomId}` — fetch an authoritative snapshot
+When a placement timer is configured, the server records its deadline when the second player joins. The current implementation does not yet execute timer expiry or automatically complete missing fleets; that behavior depends on WebSocket fleet submission and remains pending.
+
+### `GET /apiV1/rooms/{roomId}` — fetch an authoritative snapshot
 
 Requires the room's player credential. Response `200 OK` is the same player-specific room snapshot sent over WebSocket after authentication (see below). The server must not return the other player's unhit ship locations.
 
@@ -147,11 +149,11 @@ Errors use one shape:
 }
 ```
 
-Use `400 INVALID_REQUEST` for malformed input, `500 SERVER_CONFIGURATION_ERROR` when required server configuration such as `CLIENT_BASE_URL` is invalid or missing, `401 INVALID_CREDENTIAL` for missing/invalid player credentials, `403 NOT_A_ROOM_PLAYER` for a credential scoped to a different room, `404 ROOM_NOT_FOUND` for an unknown room, `409` for capacity/state conflicts, and `422 INVALID_PLACEMENT` for a well-formed but illegal fleet. Include field-level details for validation errors when useful. Never return success-shaped data for a rejected action.
+Use `400 INVALID_REQUEST` for malformed input, `500 SERVER_CONFIGURATION_ERROR` when required server configuration such as `CLIENT_BASE_URL` is invalid or missing, `401 INVALID_CREDENTIAL` for missing/invalid player credentials, `403 INVALID_INVITE_CODE` for an incorrect room invite and `403 NOT_A_ROOM_PLAYER` for a credential scoped to a different room, `404 ROOM_NOT_FOUND` for an unknown room, `409` for capacity/state conflicts, and `422 INVALID_PLACEMENT` for a well-formed but illegal fleet. Include field-level details for validation errors when useful. Never return success-shaped data for a rejected action.
 
 ## 4. WebSocket protocol
 
-Connect to `wss://<host>/api/ws`. The client sends JSON messages; the first message must authenticate and select a room. Do not place credentials in the WebSocket URL.
+Connect to `wss://<host>/apiV1/ws`. The client sends JSON messages; the first message must authenticate and select a room. Do not place credentials in the WebSocket URL.
 
 Every client command has this envelope:
 

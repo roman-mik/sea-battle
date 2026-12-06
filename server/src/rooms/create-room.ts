@@ -1,18 +1,15 @@
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import type { ErrorRequestHandler, RequestHandler } from 'express';
+import { randomBytes, randomUUID } from 'node:crypto';
+import type { RequestHandler } from 'express';
 import type {
   ApiError,
   CreateRoomRequest,
   CreateRoomResponse,
 } from '@sea-battle/api-contract';
-import type { StoredRoom } from './types/internal';
+import type { StoredRoom } from '../types/internal';
+import { hashSecret } from './secrets';
+import { isRecord, validateDisplayName } from './validation';
 
-const MAX_DISPLAY_NAME_LENGTH = 255;
 const MAX_TIMER_SECONDS = 60;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function isTimerSetting(value: unknown): value is number | null {
   return value === null ||
@@ -39,15 +36,9 @@ function validateCreateRoomRequest(
     };
   }
 
-  const displayName =
-    typeof body.displayName === 'string' ? body.displayName.trim() : undefined;
-  if (!displayName) {
-    addFieldError('displayName', 'Must be a non-empty string.');
-  } else if (displayName.length > MAX_DISPLAY_NAME_LENGTH) {
-    addFieldError(
-      'displayName',
-      `Must be ${MAX_DISPLAY_NAME_LENGTH} characters or fewer.`,
-    );
+  const displayName = validateDisplayName(body.displayName);
+  if (!displayName.valid) {
+    addFieldError('displayName', displayName.message);
   }
 
   if (!isRecord(body.settings)) {
@@ -73,7 +64,7 @@ function validateCreateRoomRequest(
 
   if (
     Object.keys(fields).length > 0 ||
-    displayName === undefined ||
+    !displayName.valid ||
     !settings ||
     !isTimerSetting(placementTimerSeconds) ||
     !isTimerSetting(turnTimerSeconds)
@@ -84,14 +75,10 @@ function validateCreateRoomRequest(
   return {
     valid: true,
     request: {
-      displayName,
+      displayName: displayName.displayName,
       settings: { placementTimerSeconds, turnTimerSeconds },
     },
   };
-}
-
-function hashSecret(secret: string): string {
-  return createHash('sha256').update(secret).digest('hex');
 }
 
 function buildInviteUrl(inviteCode: string): string | undefined {
@@ -112,7 +99,7 @@ function buildInviteUrl(inviteCode: string): string | undefined {
 }
 
 export function createRoomHandler(
-  rooms: Map<string, StoredRoom>,
+  rooms: Map<StoredRoom['roomId'], StoredRoom>,
 ): RequestHandler {
   return (req, res) => {
     const validation = validateCreateRoomRequest(req.body);
@@ -191,25 +178,3 @@ export function createRoomHandler(
     return res.status(201).json(response);
   };
 }
-
-export const handleJsonParseError: ErrorRequestHandler = (
-  error,
-  _req,
-  res,
-  next,
-) => {
-  if (
-    error instanceof SyntaxError &&
-    'type' in error &&
-    error.type === 'entity.parse.failed'
-  ) {
-    const response: ApiError = {
-      error: {
-        code: 'INVALID_REQUEST',
-        message: 'Request body must contain valid JSON.',
-      },
-    };
-    return res.status(400).json(response);
-  }
-  return next(error);
-};

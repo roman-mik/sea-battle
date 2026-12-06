@@ -2,13 +2,16 @@ import { createServer } from 'node:http';
 import express from 'express';
 import { WebSocket, WebSocketServer } from 'ws';
 import { StoredRoom } from './types/internal';
-import { createRoomHandler, handleJsonParseError } from './room-routes';
+import { createRoomHandler } from './rooms/create-room';
+import { joinRoomHandler } from './rooms/join-room';
+import { handleJsonParseError } from './middleware/json-parse-error';
 
 const app = express();
 const server = createServer(app);
 const wss = new WebSocketServer({ server });
 
-const games = new Map<StoredRoom['roomId'], StoredRoom>();
+// Im-memory storage for rooms, resets on server restart.
+const rooms = new Map<StoredRoom['roomId'], StoredRoom>();
 
 const router = express.Router();
 
@@ -19,7 +22,8 @@ router.get('/health', (_req, res) => {
   res.send('Sea Battle server is running');
 });
 
-router.post('/rooms', createRoomHandler(games));
+router.post('/rooms', createRoomHandler(rooms));
+router.post('/rooms/:roomId/join', joinRoomHandler(rooms));
 app.use(handleJsonParseError);
 
 wss.on('connection', (socket) => {
