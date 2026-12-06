@@ -9,8 +9,8 @@ A browser-based, two-player Sea Battle game. The planned experience includes inv
 
 ## Stack and layout
 
-- `client/` — React 19 + Vite frontend
-- `server/` — Express 5 + `ws` backend
+- `client/` — React 19 + Vite + TypeScript frontend
+- `server/` — TypeScript, Express 5 + `ws` backend; compiled to `server/dist/`
 - Root `npm run dev` — starts the client and server together
 
 ## Local development
@@ -28,6 +28,15 @@ npm run dev
 ```
 
 The Vite client is available at `http://localhost:5173`; the server listens on port `3000` by default (or `PORT` if set).
+
+Run the TypeScript checks and production builds from the repository root:
+
+```sh
+npm run typecheck
+npm run build
+```
+
+The server is compiled with `tsc`; its production start command is `npm --prefix server start` after building. Node.js can also strip erasable TypeScript syntax directly in recent versions (v22.18+), but that does not type-check the code; this project uses compiled JavaScript for server execution.
 
 ## Planned hosting
 

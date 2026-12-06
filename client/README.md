@@ -1,16 +1,7 @@
-# React + Vite
+# Sea Battle client
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The client uses React, Vite, and TypeScript.
 
-Currently, two official plugins are available:
+From the repository root, start the client and server together with `npm run dev`. From this directory, `npm run dev` starts only the Vite development server.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+`npm run typecheck` checks the TypeScript sources, `npm run build` checks types and creates the production Vite build, and `npm run lint` runs Oxlint.

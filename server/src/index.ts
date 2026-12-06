@@ -1,12 +1,12 @@
-const express = require('express');
-const http = require('http');
-const { WebSocketServer, WebSocket } = require('ws');
+import express from 'express';
+import { createServer } from 'node:http';
+import { WebSocket, WebSocketServer } from 'ws';
 
 const app = express();
-const server = http.createServer(app);
+const server = createServer(app);
 const wss = new WebSocketServer({ server });
 
-const games = new Map();
+const games = new Map<string, unknown>();
 
 app.get('/', (_req, res) => {
 	res.send('Sea Battle server is running');
