@@ -1,17 +1,29 @@
 # Sea Battle
 
-A browser-based, two-player Sea Battle game. The planned experience includes invite-only rooms, ship placement, alternating shots, optional timers, pause/resume, and reconnect support.
+A real-time, browser-based Sea Battle game built as a full-stack pet project. Create a private room, share its invite link, place your fleet, and take turns trying to find your opponent's ships.
+
+## Project highlights
+
+- Private, invite-only rooms for two players
+- Interactive ship placement and turn-based battles
+- Optional placement and turn timers
+- Server-authoritative game state over HTTP and WebSockets
+- Room-session recovery after a page reload using a saved player credential
+- React interface built with TypeScript
+
+The server currently stores rooms in memory, so active games are lost on server restart. Persistent storage and timer recovery are not implemented yet.
 
 ## Documentation
 
 - [API contract](docs/api-contract.md)
 - [Frontend and backend roadmap](docs/roadmap.md)
 
-## Stack and layout
+## Stack and architecture
 
-- `client/` — React 19 + Vite + TypeScript frontend
-- `server/` — TypeScript, Express 5 + `ws` backend; compiled to `server/dist/`
-- Root `npm run dev` — starts the client and server together
+- **Frontend:** React 19, React Router, TypeScript, and Vite. The client handles room creation and joining, ship placement, and the game interface.
+- **Backend:** Node.js with TypeScript, Express 5 for HTTP endpoints, and `ws` for real-time WebSocket communication. The server validates player actions and owns the authoritative room and game state.
+- **Shared contract:** `api-contract/` contains the TypeScript models for API requests and responses, room snapshots, and WebSocket commands and events. Both client and server use it to stay aligned.
+- **Monorepo:** npm workspaces keep the client, server, and shared contract together. Root scripts run development servers, type checks, and production builds.
 
 ## Local development
 

@@ -130,6 +130,22 @@ export function HomePage({
       </section>
       <footer className="page-footer">
         <span>PRIVATE ROOMS · SERVER-AUTHORITATIVE PLAY</span>
+        <nav aria-label="Profile links">
+          <a
+            href="https://github.com/roman-mik"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+          <a
+            href="https://www.linkedin.com/in/roman-mik/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            LinkedIn
+          </a>
+        </nav>
       </footer>
     </main>
   )
