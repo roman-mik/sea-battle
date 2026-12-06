@@ -84,6 +84,7 @@ export interface JoinRoomResponse {
 
 export type HttpErrorCode =
   | "INVALID_REQUEST"
+  | "SERVER_CONFIGURATION_ERROR"
   | "INVALID_CREDENTIAL"
   | "NOT_A_ROOM_PLAYER"
   | "ROOM_NOT_FOUND"

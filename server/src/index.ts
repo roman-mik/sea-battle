@@ -1,17 +1,26 @@
-import express from 'express';
 import { createServer } from 'node:http';
+import express from 'express';
 import { WebSocket, WebSocketServer } from 'ws';
 import { StoredRoom } from './types/internal';
+import { createRoomHandler, handleJsonParseError } from './room-routes';
 
 const app = express();
 const server = createServer(app);
 const wss = new WebSocketServer({ server });
 
-const games = new Map<Pick<StoredRoom, 'roomId'>, StoredRoom>();
+const games = new Map<StoredRoom['roomId'], StoredRoom>();
 
-app.get('/', (_req, res) => {
+const router = express.Router();
+
+app.use(express.json());
+app.use('/apiV1', router);
+
+router.get('/health', (_req, res) => {
   res.send('Sea Battle server is running');
 });
+
+router.post('/rooms', createRoomHandler(games));
+app.use(handleJsonParseError);
 
 wss.on('connection', (socket) => {
   console.log('WebSocket client connected');

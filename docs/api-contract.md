@@ -27,7 +27,7 @@ This document defines the first implementation contract for the two-player game.
 - An explicit `room.leave` command forfeits immediately. A browser close, reload, or lost connection is not an explicit leave.
 - Timers and grace periods use server timestamps. The client countdown is display-only.
 
-Timer settings are integer seconds or `null` (disabled). The initial contract does not impose product-specific minimum or maximum values; define and validate those bounds before deployment. Settings are fixed when the room is created.
+Timer settings are integer seconds from 1 through 60 or `null` (disabled). Settings are fixed when the room is created. The room-creation endpoint also requires a nonblank display name of at most 255 characters.
 
 ## 2. Identity, invite, and privacy
 
@@ -147,7 +147,7 @@ Errors use one shape:
 }
 ```
 
-Use `400 INVALID_REQUEST` for malformed input, `401 INVALID_CREDENTIAL` for missing/invalid player credentials, `403 NOT_A_ROOM_PLAYER` for a credential scoped to a different room, `404 ROOM_NOT_FOUND` for an unknown room, `409` for capacity/state conflicts, and `422 INVALID_PLACEMENT` for a well-formed but illegal fleet. Include field-level details for validation errors when useful. Never return success-shaped data for a rejected action.
+Use `400 INVALID_REQUEST` for malformed input, `500 SERVER_CONFIGURATION_ERROR` when required server configuration such as `CLIENT_BASE_URL` is invalid or missing, `401 INVALID_CREDENTIAL` for missing/invalid player credentials, `403 NOT_A_ROOM_PLAYER` for a credential scoped to a different room, `404 ROOM_NOT_FOUND` for an unknown room, `409` for capacity/state conflicts, and `422 INVALID_PLACEMENT` for a well-formed but illegal fleet. Include field-level details for validation errors when useful. Never return success-shaped data for a rejected action.
 
 ## 4. WebSocket protocol
 
@@ -275,7 +275,7 @@ The server rejects invalid state/actions without mutating game state. Stable cod
 - On a placement deadline, fill only missing ships using a legal, non-overlapping fleet. On a turn deadline, select uniformly among the active player's opponent cells not yet fired upon.
 - For a timed shot and a manual shot, resolve hit/miss, sunk state, winner, and next turn in one atomic transition. Publish public outcomes only after the transition is committed.
 - If all shots are exhausted without a winner (not expected with the fixed fleets and win rule), reject further shots and surface an explicit server/game error rather than looping.
-- Choosing the frontend host, shared persistence/coordination technology, authentication/accounts, invite expiry policy, and exact timer bounds are deployment/product decisions not fixed by this first contract. For a public Cloudflare Pages/Render or Vercel/Render deployment, persistence and timer recovery are required before advertising restart-safe reconnects or scaling to multiple server instances.
+- Choosing the frontend host, shared persistence/coordination technology, authentication/accounts, and invite expiry policy are deployment/product decisions not fixed by this first contract. For a public Cloudflare Pages/Render or Vercel/Render deployment, persistence and timer recovery are required before advertising restart-safe reconnects or scaling to multiple server instances.
 
 ## 6. End-to-end acceptance checks
 
