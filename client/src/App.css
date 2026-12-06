@@ -648,6 +648,7 @@
   width: 100%;
   aspect-ratio: 1;
   grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: repeat(10, minmax(0, 1fr));
   border-top: 1px solid #294659;
   border-left: 1px solid #294659;
   background: #0a2334;

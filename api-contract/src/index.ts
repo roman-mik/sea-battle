@@ -106,6 +106,7 @@ export interface SnapshotOwnState {
   playerId: string;
   ownShips: OwnShip[];
   shotsAtOpponent: PublicShot[];
+  shotsAtOwnFleet: PublicShot[];
 }
 
 export interface RoomSnapshot {

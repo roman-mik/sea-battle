@@ -160,11 +160,24 @@ function reduceMessage(
             { ...coordinate, result: message.result },
           ]
         : next.snapshot.you.shotsAtOpponent
+      const shotsAtOwnFleet = isMyShot
+        ? next.snapshot.you.shotsAtOwnFleet
+        : [
+            ...next.snapshot.you.shotsAtOwnFleet.filter(
+              (shot) => shot.x !== message.x || shot.y !== message.y,
+            ),
+            { ...coordinate, result: message.result },
+          ]
       return {
         ...next,
         snapshot: {
           ...next.snapshot,
-          you: { ...next.snapshot.you, ownShips, shotsAtOpponent },
+          you: {
+            ...next.snapshot.you,
+            ownShips,
+            shotsAtOpponent,
+            shotsAtOwnFleet,
+          },
         },
         lastShot: message,
         notice: undefined,

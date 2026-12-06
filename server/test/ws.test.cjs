@@ -192,7 +192,10 @@ test('player snapshot contains only that player’s fleet', () => {
     connected: true,
     fleetSubmitted: true,
     ownShips: validFleet.map((ship) => ({ ...ship, x: ship.x + 5 })),
-    shotsAtOpponent: [],
+    shotsAtOpponent: [
+      { x: 0, y: 0, result: 'hit' },
+      { x: 9, y: 9, result: 'miss' },
+    ],
     reconnectDeadlineAt: null,
   };
   const room = {
@@ -213,6 +216,9 @@ test('player snapshot contains only that player’s fleet', () => {
   assert.deepEqual(snapshot.you.ownShips.map(({ shipId }) => shipId), [
     'carrier', 'battleship', 'cruiser', 'submarine', 'destroyer',
   ]);
+  assert.deepEqual(snapshot.you.shotsAtOwnFleet, opponent.shotsAtOpponent);
+  assert.deepEqual(snapshot.you.ownShips[0].hits, [{ x: 0, y: 0 }]);
+  assert.deepEqual(snapshot.you.shotsAtOpponent, []);
   const serializedSnapshot = JSON.stringify(snapshot);
   assert.equal(
     serializedSnapshot.includes(JSON.stringify({ ...opponent.ownShips[0], hits: [] })),

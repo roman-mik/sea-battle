@@ -134,7 +134,12 @@ export function BattlePanel({
       )}
 
       <div className="battle-boards">
-        <Board title="Your fleet" ships={snapshot.you.ownShips} disabled />
+        <Board
+          title="Your fleet"
+          ships={snapshot.you.ownShips}
+          shots={snapshot.you.shotsAtOwnFleet}
+          disabled
+        />
         <Board
           title="Opponent waters"
           shots={snapshot.you.shotsAtOpponent}

@@ -95,6 +95,7 @@ export function buildRoomSnapshot(
       playerId: player.playerId,
       ownShips: getOwnShips(player, opponent),
       shotsAtOpponent: player.shotsAtOpponent,
+      shotsAtOwnFleet: opponent?.shotsAtOpponent ?? [],
     },
     activePlayerId: room.activePlayerId,
     turnDeadlineAt,

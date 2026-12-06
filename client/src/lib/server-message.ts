@@ -126,6 +126,8 @@ function isRoomSnapshot(value: Record<string, unknown>): boolean {
     you.ownShips.every(isShip) &&
     Array.isArray(you.shotsAtOpponent) &&
     you.shotsAtOpponent.every(isPublicShot) &&
+    Array.isArray(you.shotsAtOwnFleet) &&
+    you.shotsAtOwnFleet.every(isPublicShot) &&
     (value.activePlayerId === null || typeof value.activePlayerId === 'string') &&
     isDeadline(value.turnDeadlineAt) &&
     (value.turnTimeRemainingMs === null ||
