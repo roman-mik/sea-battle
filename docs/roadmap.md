@@ -8,14 +8,16 @@ This roadmap is based on the [API contract](./api-contract.md). Build the game i
 
 **Backend**
 - Agree the room phases, player/ship/coordinate types, timer settings, event envelope, error codes, and reconnect behavior from the API contract.
+- Define TypeScript types for the server's request, event, and state models from the contract; validate all received JSON at runtime rather than relying on compile-time types.
 - Define a room state transition function boundary so HTTP handlers, WebSocket handlers, and timer callbacks use the same rules.
 
 **Frontend**
-- Define matching client models for room snapshots, own fleet, public opponent shot history, settings, and server events.
+- Define TypeScript client models for room snapshots, own fleet, public opponent shot history, settings, and server events, aligned with the contract.
 - Establish a single room-state store/reducer that applies snapshots and ordered server events.
 
 **Exit criteria**
 - FE and BE use identical names/shapes for coordinates, orientation, phases, events, and errors.
+- Root `npm run typecheck` and `npm run build` pass; runtime validation rejects malformed or invalid client messages.
 - Hidden opponent fleet cells are absent from all client-facing state and fixtures.
 
 ### Milestone 1 — Room creation, invite, and joining

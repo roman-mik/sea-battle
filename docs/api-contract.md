@@ -1,6 +1,6 @@
 # Sea Battle API Contract
 
-This document defines the first implementation contract for the two-player game. It is intentionally transport- and framework-light at the message level, but assumes HTTP for room management and WebSocket for live gameplay. The server is authoritative: clients send player intent and render server-confirmed state.
+This document defines the first implementation contract for the two-player game. It is language-neutral: its JSON payloads and protocol semantics are the source of truth regardless of the TypeScript types used by the client and server. It is intentionally transport- and framework-light at the message level, but assumes HTTP for room management and WebSocket for live gameplay. The server is authoritative: clients send player intent and render server-confirmed state.
 
 ## 1. Game rules and lifecycle
 
@@ -268,6 +268,7 @@ The server rejects invalid state/actions without mutating game state. Stable cod
 ## 5. Server state and ordering requirements
 
 - Validate every command against current persisted/in-memory authoritative room state before applying it.
+- Use TypeScript types to keep client and server code aligned with this contract, but perform runtime validation on all HTTP and WebSocket input. TypeScript types are erased at runtime and do not validate untrusted messages.
 - Serialize competing commands per room (notably join, shot, pause/resume, and timeout) so only one transition wins a race.
 - Associate timers with absolute server deadlines and cancel/reschedule them when state changes. A disabled timer has no deadline.
 - When a socket disconnects or its heartbeat expires, mark the player disconnected once, freeze the phase/turn clock's remaining duration, and publish the grace deadline. A successful reconnect before expiry cancels the forfeit and restores the clock. Grace expiry forfeits the disconnected player.
