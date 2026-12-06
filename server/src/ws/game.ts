@@ -328,6 +328,11 @@ export class RoomGame {
     if (room.players.every((player) => player.fleetSubmitted)) {
       this.startBattle(room, context.emitRoom);
     }
+    context.emitPlayer(context.player.playerId, (roomId, seq) => ({
+      ...buildRoomSnapshot(room, context.player),
+      roomId,
+      seq,
+    }));
   }
 
   private fire(

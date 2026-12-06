@@ -81,8 +81,15 @@ function validateCreateRoomRequest(
   };
 }
 
-function buildInviteUrl(inviteCode: string): string | undefined {
-  const clientBaseUrl = process.env.CLIENT_BASE_URL;
+function buildInviteUrl(
+  inviteCode: string,
+  roomId: string,
+): string | undefined {
+  const clientBaseUrl =
+    process.env.CLIENT_BASE_URL ??
+    (process.env.NODE_ENV === 'production'
+      ? undefined
+      : 'http://localhost:5173');
   if (!clientBaseUrl) {
     return undefined;
   }
@@ -92,7 +99,12 @@ function buildInviteUrl(inviteCode: string): string | undefined {
     if (baseUrl.protocol !== 'http:' && baseUrl.protocol !== 'https:') {
       return undefined;
     }
-    return new URL(`/join/${encodeURIComponent(inviteCode)}`, baseUrl).toString();
+    const inviteUrl = new URL(
+      `/join/${encodeURIComponent(inviteCode)}`,
+      baseUrl,
+    );
+    inviteUrl.searchParams.set('roomId', roomId);
+    return inviteUrl.toString();
   } catch {
     return undefined;
   }
@@ -118,7 +130,7 @@ export function createRoomHandler(
     const playerId = randomUUID();
     const playerCredential = randomBytes(32).toString('base64url');
     const inviteCode = randomBytes(32).toString('base64url');
-    const inviteUrl = buildInviteUrl(inviteCode);
+    const inviteUrl = buildInviteUrl(inviteCode, roomId);
 
     if (!inviteUrl) {
       const response: ApiError = {

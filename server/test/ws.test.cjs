@@ -67,11 +67,17 @@ async function postJson(url, body) {
   return response.json();
 }
 
-async function startRuntime(t) {
+async function startRuntime(
+  t,
+  { clientBaseUrl = 'http://localhost:5173', nodeEnv } = {},
+) {
   const previousAllowedOrigins = process.env.CLIENT_ALLOWED_ORIGINS;
   const previousClientBaseUrl = process.env.CLIENT_BASE_URL;
+  const previousNodeEnv = process.env.NODE_ENV;
   process.env.CLIENT_ALLOWED_ORIGINS = 'http://localhost:5173';
-  process.env.CLIENT_BASE_URL = 'http://localhost:5173';
+  if (clientBaseUrl === null) delete process.env.CLIENT_BASE_URL;
+  else process.env.CLIENT_BASE_URL = clientBaseUrl;
+  if (nodeEnv !== undefined) process.env.NODE_ENV = nodeEnv;
   const runtime = createServerRuntime();
   const sockets = [];
   t.after(async () => {
@@ -86,6 +92,8 @@ async function startRuntime(t) {
     else process.env.CLIENT_ALLOWED_ORIGINS = previousAllowedOrigins;
     if (previousClientBaseUrl === undefined) delete process.env.CLIENT_BASE_URL;
     else process.env.CLIENT_BASE_URL = previousClientBaseUrl;
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
   });
   await new Promise((resolve) => runtime.server.listen(0, '127.0.0.1', resolve));
   const { port } = runtime.server.address();
@@ -96,6 +104,39 @@ async function startRuntime(t) {
     wsUrl: `ws://127.0.0.1:${port}/apiV1/ws`,
   };
 }
+
+test('defaults local invite links to the Vite client origin', async (t) => {
+  const { apiUrl } = await startRuntime(t, {
+    clientBaseUrl: null,
+    nodeEnv: 'development',
+  });
+  const created = await postJson(`${apiUrl}/rooms`, {
+    displayName: 'Captain',
+    settings: { placementTimerSeconds: null, turnTimerSeconds: null },
+  });
+
+  const inviteUrl = new URL(created.inviteUrl);
+  assert.equal(inviteUrl.origin, 'http://localhost:5173');
+  assert.equal(inviteUrl.searchParams.get('roomId'), created.roomId);
+});
+
+test('requires CLIENT_BASE_URL in production', async (t) => {
+  const { apiUrl } = await startRuntime(t, {
+    clientBaseUrl: null,
+    nodeEnv: 'production',
+  });
+  const response = await fetch(`${apiUrl}/rooms`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      displayName: 'Captain',
+      settings: { placementTimerSeconds: null, turnTimerSeconds: null },
+    }),
+  });
+
+  assert.equal(response.status, 500);
+  assert.equal((await response.json()).error.code, 'SERVER_CONFIGURATION_ERROR');
+});
 
 test('parses commands and validates complete, non-overlapping fleets', () => {
   assert.equal(
@@ -188,6 +229,7 @@ test('WebSocket endpoint authenticates, scopes snapshots, and deduplicates comma
     displayName: 'Captain',
     settings: { placementTimerSeconds: null, turnTimerSeconds: null },
   });
+  assert.equal(new URL(created.inviteUrl).searchParams.get('roomId'), created.roomId);
   const inviteCode = new URL(created.inviteUrl).pathname.split('/').pop();
   const joined = await postJson(`${apiUrl}/rooms/${created.roomId}/join`, {
     inviteCode,
@@ -229,6 +271,8 @@ test('WebSocket endpoint authenticates, scopes snapshots, and deduplicates comma
 
   const creatorFleetAccepted = waitForMessage(creator.socket, 'room.fleet_accepted');
   const opponentFleetAccepted = waitForMessage(opponent.socket, 'room.fleet_accepted');
+  const creatorFleetSnapshot = waitForMessage(creator.socket, 'room.snapshot');
+  const opponentFleetSnapshot = waitForMessage(opponent.socket, 'room.snapshot');
   const creatorTurnChange = waitForMessage(creator.socket, 'game.turn_changed');
   const opponentTurnChange = waitForMessage(opponent.socket, 'game.turn_changed');
   creator.socket.send(JSON.stringify({
@@ -245,7 +289,28 @@ test('WebSocket endpoint authenticates, scopes snapshots, and deduplicates comma
       ships: validFleet.map((ship) => ({ ...ship, x: ship.x + 5 })),
     },
   }));
-  await Promise.all([creatorFleetAccepted, opponentFleetAccepted]);
+  const [
+    creatorFleetMessage,
+    opponentFleetMessage,
+    creatorFleetState,
+    opponentFleetState,
+  ] =
+    await Promise.all([
+      creatorFleetAccepted,
+      opponentFleetAccepted,
+      creatorFleetSnapshot,
+      opponentFleetSnapshot,
+    ]);
+  assert.ok(creatorFleetMessage.seq < creatorFleetState.seq);
+  assert.ok(opponentFleetMessage.seq < opponentFleetState.seq);
+  assert.deepEqual(
+    creatorFleetState.you.ownShips.map(({ shipId }) => shipId),
+    validFleet.map(({ shipId }) => shipId),
+  );
+  assert.deepEqual(
+    opponentFleetState.you.ownShips.map(({ shipId }) => shipId),
+    validFleet.map(({ shipId }) => shipId),
+  );
 
   const creatorSnapshot = await fetch(`${apiUrl}/rooms/${created.roomId}`, {
     headers: { Authorization: `Bearer ${created.playerCredential}` },
