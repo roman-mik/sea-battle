@@ -12,6 +12,7 @@
   "keywords": [],
   "type": "commonjs",
   "dependencies": {
+    "@sea-battle/api-contract": "*",
     "cors": "2.8.6",
     "express": "5.3.0",
     "ws": "8.23.1"

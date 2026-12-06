@@ -11,6 +11,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@sea-battle/api-contract": "*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
