@@ -2,6 +2,8 @@
 
 A real-time, browser-based Sea Battle game built as a full-stack pet project. Create a private room, share its invite link, place your fleet, and take turns trying to find your opponent's ships.
 
+[Play the live app](https://sea-battle-bq3.pages.dev)
+
 ## Project highlights
 
 - Private, invite-only rooms for two players
