@@ -1,0 +1,22 @@
+{
+  "name": "sea-battle",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently -n SERVER,CLIENT -c blue,green \"npm --prefix server start\" \"npm --prefix client run dev\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/roman-mik/sea-battle.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/roman-mik/sea-battle/issues"
+  },
+  "homepage": "https://github.com/roman-mik/sea-battle#readme",
+  "devDependencies": {
+    "concurrently": "10.1.0"
+  }
+}
