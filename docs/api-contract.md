@@ -134,7 +134,7 @@ When a placement timer is configured, the server records its deadline when the s
 
 ### `GET /apiV1/rooms/{roomId}` — fetch an authoritative snapshot
 
-Requires the room's player credential. Response `200 OK` is the same player-specific room snapshot sent over WebSocket after authentication (see below). The server must not return the other player's unhit ship locations.
+Requires `Authorization: Bearer <playerCredential>` for a player in the requested room. Response `200 OK` is the same player-specific room snapshot sent over WebSocket after authentication (see below). Missing or invalid credentials return `401 INVALID_CREDENTIAL`; a valid credential scoped to another room returns `403 NOT_A_ROOM_PLAYER`. The server must not return the other player's ship locations.
 
 ### Standard HTTP errors
 

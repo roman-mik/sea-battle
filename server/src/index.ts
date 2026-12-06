@@ -4,6 +4,7 @@ import { WebSocket, WebSocketServer } from 'ws';
 import { StoredRoom } from './types/internal';
 import { createRoomHandler } from './rooms/create-room';
 import { joinRoomHandler } from './rooms/join-room';
+import { getRoomHandler } from './rooms/get-room';
 import { handleJsonParseError } from './middleware/json-parse-error';
 
 const app = express();
@@ -24,6 +25,7 @@ router.get('/health', (_req, res) => {
 
 router.post('/rooms', createRoomHandler(rooms));
 router.post('/rooms/:roomId/join', joinRoomHandler(rooms));
+router.get('/rooms/:roomId', getRoomHandler(rooms));
 app.use(handleJsonParseError);
 
 wss.on('connection', (socket) => {
